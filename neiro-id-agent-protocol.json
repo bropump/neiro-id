@@ -66,6 +66,22 @@
     ]
   },
   "preferredProfileWriteFormat": "linkProfileV2",
+  "profileObject": {
+    "nameSource": "normalizedName in the validated identity prefix",
+    "linksSource": "ordered entries decoded from the full account extension; empty list for a base-only ID",
+    "missingAccount": null,
+    "invalidProfile": "report a decoding error",
+    "onchainWriteField": "links",
+    "example": {
+      "name": "defido_ai",
+      "links": [
+        {
+          "label": "Website",
+          "url": "https://bropump.com"
+        }
+      ]
+    }
+  },
   "addressDerivation": "base58(SHA256(namespaceBase32 || UTF8(seedPrefix + normalizedName) || programId32))",
   "fields": [
     {

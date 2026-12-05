@@ -2,14 +2,31 @@
 
 A NEIRO ID can hold a payment wallet and a Linktree-style list of links in one Solana account. The owner chooses the labels, URLs, and display order. People and agents can read the profile through Solana RPC and edit it by signing a transaction with the wallet that controls the name.
 
-For example, the owner of an ID could publish this list. Each entry becomes a button, in order, in an app that displays the profile.
+## Profile object for agents and apps
+
+Return one object per ID. Read `name` from the validated identity prefix and `links` from the profile in the same account. Here is the object for the published `defido_ai` example.
 
 ```json
-[
-  {"label":"Website","url":"https://example.com"},
-  {"label":"Docs","url":"https://example.com/docs"}
-]
+{
+  "name": "defido_ai",
+  "links": [
+    { "label": "Website", "url": "https://bropump.com" }
+  ]
+}
 ```
+
+Display each label as a button that opens its URL. Keep the array order, including when two entries have the same label. To reorder buttons, the owner signs a write of the reordered `links` array. The outer object is assembled on read. [Example mainnet transaction](https://explorer.solana.com/tx/52NYie19sdgB7dmggSGuS4hpcFyVJ1ojpkvAWo3oZhnBXDZ7y7RUyavZ2cbjfUGixR8f91Q6gHWuEJyYs7KKZzmm)
+
+### How this maps to Linktree
+
+| Profile feature | Linktree | NEIRO ID today |
+| --- | --- | --- |
+| Link buttons | A title and destination URL for each button | `links[].label` supplies the button text and `links[].url` supplies its destination. Array order sets display order. |
+| Header and design | Profile title, bio, image, themes and button styling | The identity prefix supplies `name`. Apps choose how to display it. |
+| Social icons | A separately ordered row of social accounts | Owners can publish social URLs as ordinary labeled links. |
+| Rich content | Collections, thumbnails, featured or scheduled links, embedded media, forms, bookings and shopping | An entry can link to any of these destinations. The current record encodes a label and an HTTPS URL for each entry. |
+
+Linktree documents these features in its guides to [links and Link Apps](https://linktr.ee/help/articles/8614037-adding-links-what-s-possible), [social icons](https://linktr.ee/help/articles/5434155-how-to-add-social-icons-to-your-linktree), [profile design](https://linktr.ee/help/articles/8614125-customize-linktree-design), and [organizing links](https://linktr.ee/help/articles/8614124-organize-links-keep-visitors-engaged).
 
 ## Use an existing ID
 

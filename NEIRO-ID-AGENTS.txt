@@ -69,6 +69,22 @@ labels as plain text. The array sets display order. An empty array clears it.
 Example payload (the example URLs are placeholders):
 [{"label":"Website","url":"https://example.com"},{"label":"Docs","url":"https://example.com/docs"}]
 
+PROFILE OBJECT FOR AGENTS AND APPS
+
+Return the normalized name and the ordered links from the same validated
+account. For example, the published defido_ai record gives this object:
+{"name":"defido_ai","links":[{"label":"Website","url":"https://bropump.com"}]}
+
+Read the full account for this operation. An existing base-only ID or a valid
+empty array gives {"name":"<normalized name>","links":[]}. A missing account
+returns null. Report a profile decoding error for an invalid extension.
+A wallet-only dataSlice does not establish whether an ID has links.
+
+Use label for the button text and url for the destination. Preserve array
+order. To publish an edit, verify the name against the derived account and
+encode only the object's links array in the NLK2 extension. The authority
+and payment destination come from the validated identity prefix.
+
 LINK PROFILE — CREATE OR EDIT DIRECTLY ONCHAIN
 
 1. Derive and read the ID as in LOOKUP. Verify the record and identify its

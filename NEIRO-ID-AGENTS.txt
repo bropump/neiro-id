@@ -43,40 +43,42 @@ must be at least 101 bytes, and these fields must match:
   bytes 41–64: exact normalized name followed by zero padding to 24 bytes
   bytes 65–96: resolved wallet public key
   bytes 97–100: revision, u32 little endian
-Exactly 101 bytes represents a name with an empty link list. For a longer
-account, validate the extension below before accepting the record.
-Only return the wallet after all format and requested-name checks pass.
+For wallet lookups, validate this prefix and the derived account address.
+For link lookups, also decode the extension below. A prefix by itself
+represents an ID with an empty link list.
 Authority is the wallet allowed to update or release the name. The resolved
 wallet may be different if its authority intentionally sets another wallet.
 
-LINK PROFILE V1 — READ
+LINK PROFILE — READ
 
-The extension uses the same derived account as the name. Absolute offsets:
-  bytes 101–104: ASCII NLK1 (hex 4e 4c 4b 31)
-  bytes 105–106: payload byte length N, unsigned 16-bit little endian
-  bytes 107 through 107+N-1: UTF-8 JSON, an ordered array of link objects
+Read the four ASCII marker bytes at absolute offset 101. Both formats store
+an ordered UTF-8 JSON array and measure payload length N in bytes:
 
-V1 permits up to 512 payload bytes. Check that the account length is at least
-107+N and at most 619 bytes (107+512). Read exactly N payload bytes. Ignore
-unused capacity after the payload. Reject unknown markers, truncated data,
-invalid UTF-8/JSON, and invalid link entries. Each entry has exactly two
-string fields, label and url. The label must contain non-whitespace text.
-Use absolute HTTPS URLs with a host and render labels as plain text.
-The JSON array determines display order. An empty array clears the list.
+  NLK2: u32LE N at byte 105, payload starts at 109 (preferred for writes).
+  NLK1: u16LE N at byte 105, payload starts at 107 (original encoding).
+
+Check that the declared payload fits in the returned account data. Decode
+exactly N payload bytes and ignore spare allocation beyond that boundary.
+Account capacity is governed by the deployed program and Solana runtime.
+Report unknown markers, truncated data, invalid UTF-8/JSON, and invalid link
+entries as unavailable profile data. The identity prefix is independent.
+Each entry has exactly two string fields, label and url. The label must
+contain non-whitespace text. Use absolute HTTPS URLs with a host and render
+labels as plain text. The array sets display order. An empty array clears it.
 
 Example payload (the example URLs are placeholders):
 [{"label":"Website","url":"https://example.com"},{"label":"Docs","url":"https://example.com/docs"}]
 
-LINK PROFILE V1 — CREATE OR EDIT DIRECTLY ONCHAIN
+LINK PROFILE — CREATE OR EDIT DIRECTLY ONCHAIN
 
 1. Derive and read the ID as in LOOKUP. Verify the record and identify its
    current authority. Each edit replaces the entire list, so begin with the
    current list when adding or removing one entry. Concurrent edits use the
    last successful write. After a retry, read the current list again.
 2. Serialize the array as compact UTF-8 JSON. Build extension E from the
-   four marker bytes, u16LE(payload byte length), and the payload bytes.
+   ASCII marker NLK2, u32LE(payload byte length), and the payload bytes.
    Target account size is max(current account size, 101 + length(E)).
-3. Build one transaction in this order:
+3. For an edit that fits in one transaction, build the instructions in order:
    a. For growth, query getMinimumBalanceForRentExemption(target size).
       If the current balance falls short, use System Transfer from a funding
       signer to the record for the difference in lamports.
@@ -92,10 +94,20 @@ LINK PROFILE V1 — CREATE OR EDIT DIRECTLY ONCHAIN
    Profile-only edits write the extension. The revision field in the original
    101 bytes is untouched. Once allocated, spare capacity can be reused.
 
-Readers that require exactly 101 account bytes reject extended profiles.
+For larger edits, serialize writes from the authority until publication is
+complete. Invalidate the profile marker first (four zero bytes at Record
+offset 68), funding and growing enough space for that write if needed.
+Grow in increments accepted by the runtime, funding the rent shortfall
+before each increase. Write the NLK2 payload in transaction-sized chunks
+starting at Record offset 76 plus the chunk's byte offset. Verify all staged
+bytes. Publish by writing NLK2 and its u32LE length together at offset 68.
+Readers can still read the wallet during staging. If interrupted, compare
+the staged bytes against the intended payload before resuming or restarting.
+
 For account discovery, filter by the NEIROID1 marker at byte 33 and any
-desired authority at byte 1, then verify the derived address and full format
-of each result. A dataSize=101 filter omits IDs that have published links.
+desired authority at byte 1, then verify the derived address and identity
+prefix of each result. A wallet-only query can request the prefix with
+dataSlice {offset:0,length:101} regardless of the account's total size.
 
 REGISTRATION
 The registering user controls their own private wallet. No operator or

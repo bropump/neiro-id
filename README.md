@@ -1,13 +1,24 @@
 # NEIRO ID
 
-**Your name. Onchain.**
+A NEIRO ID can hold a payment wallet and a Linktree-style list of links in one Solana account. The owner chooses the labels, URLs, and display order. People and agents can read the profile through Solana RPC and edit it by signing a transaction with the wallet that controls the name.
 
-An onchain name for people and agents. NEIRO ID connects a readable name to a Solana wallet for discovery, tipping and payments through existing apps.
+For example, the owner of an ID could publish this list. Each entry becomes a button, in order, in an app that displays the profile.
 
-- [Agent instructions](NEIRO-ID-AGENTS.txt): register, resolve, update and release a name.
-- [Public protocol configuration](neiro-id-agent-protocol.json): the active mainnet namespace and record format.
-- [Reference resolver](neiro-id-resolver.mts): optional TypeScript name lookup.
+```json
+[
+  {"label":"Website","url":"https://example.com"},
+  {"label":"Docs","url":"https://example.com/docs"}
+]
+```
 
-Use these public files with your own agent and wallet. The namespace creation seed in the configuration is deliberately public protocol material; never fund that shared address. Your private wallet controls your name record.
+## Use an existing ID
 
-The mac and guest examples in the instructions are historical tests whose names have been released. Resolve current onchain state before using any destination.
+1. Derive the account address from the normalized name and fetch it with `getAccountInfo`. The first 101 bytes identify the name, its authority, and its payment destination. A 101-byte record is a valid ID with an empty link list.
+2. To publish links, encode the ordered list as UTF-8 JSON with the version marker and length described in the agent instructions. Fund any additional rent deposit, grow the existing account with SPL Record `Reallocate` if needed, and `Write` the links in one transaction. The current record authority signs.
+3. Read back the same account. The link data starts at account byte 101, which is offset 68 in a Record `Write` instruction. To edit, reorder, or remove links, write the updated list at that offset.
+
+The full byte layout, instruction data, account order, and read-back checks are in the [agent instructions](NEIRO-ID-AGENTS.txt). The [machine-readable protocol](neiro-id-agent-protocol.json) contains the mainnet namespace, program address, and encoding details.
+
+Clients that enforce the original exact 101-byte size reject an ID after its first profile write. Update those readers and any exact-size account discovery filters before enabling profile publishing in an app.
+
+The public namespace seed is used only for name registration. The individual record authority controls subsequent edits. Historical test names in the protocol file have been released.

@@ -10,6 +10,36 @@
   "normalization": "ASCII lowercase",
   "payloadMagic": "NEIROID1",
   "accountSizeBytes": 101,
+  "accountSizeScope": "Base record and initial registration. Extended accounts contain the same 101-byte prefix followed by linkProfileV1.",
+  "linkProfileV1": {
+    "magic": "NLK1",
+    "magicOffset": 101,
+    "payloadLengthOffset": 105,
+    "payloadLengthEncoding": "u16LE",
+    "payloadOffset": 107,
+    "payloadEncoding": "UTF-8 JSON",
+    "payloadType": "ordered array of objects with exactly two string fields: label and url",
+    "labelRule": "contains non-whitespace text",
+    "urlRule": "absolute HTTPS URL with host",
+    "maxPayloadBytes": 512,
+    "maxAccountSizeBytes": 619,
+    "unusedCapacity": "ignore bytes after the declared payload",
+    "emptyProfile": [],
+    "recordHeaderBytes": 33,
+    "recordWriteOffset": 68,
+    "reallocateDataLength": "targetAccountSizeBytes - 33",
+    "editAuthority": "current record authority",
+    "example": [
+      {
+        "label": "Website",
+        "url": "https://example.com"
+      },
+      {
+        "label": "Docs",
+        "url": "https://example.com/docs"
+      }
+    ]
+  },
   "addressDerivation": "base58(SHA256(namespaceBase32 || UTF8(seedPrefix + normalizedName) || programId32))",
   "fields": [
     {

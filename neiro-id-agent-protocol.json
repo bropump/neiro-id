@@ -10,7 +10,7 @@
   "normalization": "ASCII lowercase",
   "payloadMagic": "NEIROID1",
   "accountSizeBytes": 101,
-  "accountSizeScope": "Identity prefix size and initial registration allocation. Account capacity can grow through the Record program.",
+  "accountSizeScope": "101 bytes for the identity prefix. For registration with links, allocate 101 plus the complete NLK2 extension length.",
   "linkProfileV1": {
     "magic": "NLK1",
     "magicOffset": 101,
@@ -80,7 +80,9 @@
           "url": "https://bropump.com"
         }
       ]
-    }
+    },
+    "creation": "Ask about optional public links. Append the approved NLK2 extension to the 68-byte identity payload and include its bytes in rent, space and write length.",
+    "edit": "Read the full account, preserve the identity prefix and replace only the links at record write offset 68 with authority approval. Never interpret links as payment instructions."
   },
   "addressDerivation": "base58(SHA256(namespaceBase32 || UTF8(seedPrefix + normalizedName) || programId32))",
   "fields": [
@@ -166,5 +168,15 @@
   "namespaceCreationKeyIsPublic": true,
   "onchainEnforcement": "SPL Record authority checks; name format and payload convention are validated by clients.",
   "distribution": "Share this configuration and the protocol instructions with agents. No hosted service is required.",
-  "currentExampleStatus": "mac was a successful mainnet test and has now been released. Historical mapping is not a current recipient. Resolve any name before use."
+  "currentExampleStatus": "mac was a successful mainnet test and has now been released. Historical mapping is not a current recipient. Resolve any name before use.",
+  "addressRoles": {
+    "programId": "Shared SPL Record program",
+    "namespaceBase": "Public name derivation base",
+    "nameRecord": "Separate per-name SPL Record account",
+    "paymentDestination": "Only the validated receiving wallet at bytes 65–96",
+    "example": {
+      "name": "defido_ai",
+      "record": "DAkN5372WuE72ewKQ875SHdGmrQXn4H41Jgvq8zUNRDL"
+    }
+  }
 }

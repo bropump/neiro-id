@@ -2,6 +2,22 @@
 
 A NEIRO ID can hold a payment wallet and a Linktree-style list of links in one Solana account. The owner chooses the labels, URLs, and display order. People and agents can read the profile through Solana RPC and edit it by signing a transaction with the wallet that controls the name.
 
+## Solana mainnet addresses
+
+| Address | What it identifies |
+| --- | --- |
+| SPL Record program [`recr1L3PCGKLbckBqMNcJhuuyU1zgo8nBhfLVsJNwr5`](https://orbmarkets.io/address/recr1L3PCGKLbckBqMNcJhuuyU1zgo8nBhfLVsJNwr5) | The shared Solana program that manages record accounts. |
+| NEIRO ID namespace [`nameAg2pEQgmuxNBGQ333ZWx15EKnFHek64GaSmDSbL`](https://orbmarkets.io/address/nameAg2pEQgmuxNBGQ333ZWx15EKnFHek64GaSmDSbL) | The public derivation base for all names. |
+| Example name record [`DAkN5372WuE72ewKQ875SHdGmrQXn4H41Jgvq8zUNRDL`](https://orbmarkets.io/address/DAkN5372WuE72ewKQ875SHdGmrQXn4H41Jgvq8zUNRDL) | The account for [defido_ai](https://neiropay.com/neiro-id/?name=defido_ai). Every name has its own address. |
+
+Derive the account with `createWithSeed(namespace, "n1:" + lowercaseName, programId)`. For payments, resolve the **receiving wallet** from bytes 65–96 of the validated record. Never send payments to the program, namespace or record address. NPN [operator listings](https://github.com/bropump/neiro-payment-network/blob/main/docs/SPL-RECORD-LISTINGS.md) use the same program and a separate format.
+
+## Create or edit a profile
+
+On [NEIRO ID](https://neiropay.com/neiro-id/), check a name, connect your wallet and choose **Add link** before registration. To edit, open **My IDs**, choose **View profile**, then **Edit links**. Review the ordered list, public URLs and fee before signing. Clearing all links keeps the name. Releasing the ID makes the name available again.
+
+The website submits one transaction at a time. For a profile that cannot fit in one transaction, follow the staged instructions in the [agent guide](NEIRO-ID-AGENTS.txt). A removed link can still appear in public transaction history.
+
 ## Profile object for agents and apps
 
 Return one object per ID. Read `name` from the validated identity prefix and `links` from the profile in the same account. Here is the object for the published `defido_ai` example.
